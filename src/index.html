@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Is Lake Mendota frozen?</title>
+  <meta name="description" content="Daily ice status, 14-day temperature outlook, winter freeze-date guess, and full freeze record since 1855 for Lake Mendota in Madison, Wisconsin.">
+  <meta name="theme-color" content="#BFE3EE" id="theme-color-meta">
+  <meta property="og:title" content="Is Lake Mendota frozen?">
+  <meta property="og:description" content="See whether Lake Mendota is open or frozen, this winter's statistical guess, and every winter since 1855.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://aansensei.dev/mendota/share-card.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preload" href="./fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./dive.css"><link rel="stylesheet" href="./forecast.css"><link rel="stylesheet" href="./charts.css"><link rel="stylesheet" href="./bed.css"><link rel="stylesheet" href="./motion.css">
+</head>
+<body class="state-open is-day">
+  <a class="skip-link" href="#lake-start">Skip to lake data</a>
+
+  <main>
+    <section class="stage" data-observe-zone aria-label="Lake Mendota winter scene">
+      <div class="stage-layer layer-sky" data-parallax="0.06">{{svg:sky}}</div>
+      <div class="stage-layer layer-clouds" data-parallax="0.1">{{svg:clouds}}</div>
+      <div class="snow-layer snow-far" aria-hidden="true"></div>
+      <div class="stage-layer layer-shore" data-parallax="0.14">{{svg:far-shore}}</div>
+      <div class="stage-layer layer-water" data-parallax="0.22">{{svg:water}}</div>
+      <div class="stage-layer layer-ice" data-parallax="0.22">{{svg:ice}}</div>
+      <div class="stage-layer layer-shore-ice" aria-hidden="true"></div>
+      <div class="stage-layer layer-pier" data-parallax="0.28">{{svg:pier}}</div>
+
+      <button class="bo-stage" id="bo-button" type="button" aria-label="Bo the river otter. Activate for a reaction.">
+        <span class="bo-pose bo-swimming">{{svg:bo-swimming}}</span>
+        <span class="bo-pose bo-testing">{{svg:bo-testing}}</span>
+        <span class="bo-pose bo-skating">{{svg:bo-skating}}</span>
+        <span class="bo-pose bo-sleeping">{{svg:bo-sleeping}}</span>
+        <span class="bo-splash-layer" id="bo-splash" aria-hidden="true"></span>
+      </button>
+
+      <div class="stage-layer layer-foreground" data-parallax="0.34">{{svg:foreground}}</div>
+      <div class="snow-layer snow-near" aria-hidden="true"></div>
+      <div class="stage-flakes" aria-hidden="true">{{svg:snowflakes}}</div>
+
+      <header class="paper-tag paper-surface" id="status-tag">
+        <span class="tag-pin" aria-hidden="true"></span>
+        <h1 class="tag-question">Is Lake Mendota frozen?</h1>
+        <p class="tag-answer" id="answer-text">Checking…</p>
+        <p class="tag-clock" id="clock-line">Madison now: …</p>
+        <p class="tag-today" id="today-temp-line" hidden></p>
+        <p class="tag-guess" id="guess-line" hidden></p>
+        <p class="tag-meta" id="meta-line">Lake status checked …</p>
+        <p class="tag-frozen-warn" id="frozen-warn" hidden>Frozen does not mean safe to walk on.</p>
+        <a class="tag-safety-link" href="#disclaimer">Unofficial. Not an ice safety report. No liability for accidents on the ice.</a>
+      </header>
+    </section>
+
+    <div class="waterline" aria-hidden="true">{{svg:waterline-crest}}</div>
+
+    <div class="lake-world" id="lake-start">
+      <div class="lake-ambient" aria-hidden="true"><div class="shafts-layer"></div><div class="bubbles-layer"></div><div class="glow-specks"></div></div>
+      <div class="ice-ceiling" id="ice-ceiling" aria-hidden="true">{{svg:ice-ceiling}}</div>
+      <div class="floating-chunks" id="floating-chunks" aria-hidden="true"></div>
+      <button class="bo-diver bo-swim-btn" id="bo-diver" type="button" aria-label="Swim back to the top"><span class="bo-diver-swim">{{svg:bo-diving}}</span><span class="bo-diver-rest">{{svg:bo-sleeping}}</span><span class="swim-label" aria-hidden="true">Swim up</span></button>
+      <div class="swim-runner" id="swim-runner" aria-hidden="true"><span class="swim-runner-otter">{{svg:bo-diving}}</span><span class="runner-bubbles" id="runner-bubbles"></span></div>
+
+      <div id="load-state" class="depth-zone" hidden></div>
+
+      <section class="depth-zone zone-surface" id="forecast-section" data-observe-zone aria-labelledby="forecast-heading">
+        <div class="zone-inner">
+          <h2 class="zone-heading" id="forecast-heading">The next 14 days</h2>
+          <div class="forecast-rig" id="forecast-rig">
+            <div class="rope-scroll" id="rope-scroll">
+              <div class="rope-stage" id="rope-stage"></div>
+            </div>
+            <p class="rope-hint">Scroll sideways along the rope for all 14 days.</p>
+            <div class="frosted-tip" id="forecast-tooltip" role="status" aria-live="polite" hidden></div>
+          </div>
+          <p class="forecast-summary" id="forecast-summary"></p>
+          <p class="forecast-note">Air temperature only. It does not tell you whether there is ice or whether ice is safe.</p>
+        </div>
+      </section>
+
+      <div class="bo-swim-lane">
+        <button class="bo-lane-otter bo-swim-btn" type="button" aria-label="Swim back to the top">
+          {{svg:bo-diving}}
+          <span class="swim-label" aria-hidden="true">Swim up</span>
+        </button>
+      </div>
+
+      <section class="depth-zone zone-shallows" id="ribbon-section" data-observe-zone aria-labelledby="ribbon-heading">
+        <div class="zone-inner">
+          <h2 class="zone-heading" id="ribbon-heading">When will it freeze?</h2>
+          <p class="zone-lead" id="ribbon-summary">Every past freeze date from 15&nbsp;November to 10&nbsp;February, plus this winter’s guess.</p>
+          <div class="chart-shell" id="freeze-ribbon"></div>
+          <div class="frosted-tip" id="ribbon-tooltip" role="status" aria-live="polite" hidden></div>
+          <div class="object-legend" id="ribbon-legend" aria-hidden="true"></div>
+          <div class="chart-actions">
+            <button class="kit-btn kit-btn-ice" id="ribbon-table-btn" type="button" aria-expanded="false" aria-controls="ribbon-table-wrap">Show the numbers</button>
+          </div>
+          <div class="data-table-wrap paper-surface" id="ribbon-table-wrap" hidden></div>
+        </div>
+      </section>
+
+      <section class="depth-zone zone-midwater" id="history-section" data-observe-zone aria-labelledby="history-heading">
+        <div class="zone-inner">
+          <h2 class="zone-heading" id="history-heading">Every winter since 1855</h2>
+          <p class="zone-lead" id="history-summary">Freeze-over date per winter with a 30-winter rolling median line.</p>
+          <div class="history-shell" id="history-shell">
+            <div class="chart-shell" id="history-chart"></div>
+          </div>
+          <div class="frosted-tip" id="history-tooltip" role="status" aria-live="polite" hidden></div>
+          <div class="object-legend" id="history-legend" aria-hidden="true"></div>
+          <div class="chart-actions">
+            <button class="kit-btn kit-btn-ice" id="history-table-btn" type="button" aria-expanded="false" aria-controls="history-table-wrap">Show the numbers</button>
+          </div>
+          <div class="data-table-wrap paper-surface" id="history-table-wrap" hidden></div>
+          <h3 class="method-subhead" id="method-heading">How the guess works</h3>
+          <p class="method-copy" id="method-copy">
+            The guess fits a simple line to past freeze dates using average Madison temperatures from November and early December, starting with the 1941 winter. Before 15&nbsp;December, it falls back to the median of the last 30 winters. In walk-forward tests on winters from 1975 through 2025, it missed by about <span id="method-miss">8</span>&nbsp;days on average.
+          </p>
+        </div>
+      </section>
+
+      <section class="depth-zone zone-deeper" id="records-section" data-observe-zone aria-labelledby="records-heading">
+        <div class="zone-inner">
+          <h2 class="zone-heading" id="records-heading">Records</h2>
+          <p class="zone-lead">Computed from the main freeze of each winter since 1855.</p>
+          <div class="records-grid" id="records-grid"></div>
+        </div>
+      </section>
+
+      <template id="tpl-chunk-a">{{svg:ice-chunk-a}}</template>
+      <template id="tpl-chunk-b">{{svg:ice-chunk-b}}</template>
+
+      <section class="depth-zone zone-turnover" id="why-section" data-observe-zone aria-labelledby="why-heading">
+        <div class="zone-inner">
+          <h2 class="zone-heading" id="why-heading">Why so late?</h2>
+          <div class="turnover-wrap">
+            <div class="turnover-frame" role="img" aria-label="Painted cross section of Lake Mendota cooling to 39 degrees Fahrenheit before freezing">
+              {{svg:turnover}}
+              <span class="to-label to-label-wind" aria-hidden="true">Wind mixes cooling water</span>
+              <span class="to-label to-label-deep" aria-hidden="true">39&nbsp;°F deep layer</span>
+            </div>
+            <p class="turnover-copy">Mendota is deep, so the whole lake has to cool to about 39&nbsp;°F before the surface can freeze. Wind keeps breaking up new ice. That is why a few cold days are not enough.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="lake-bed-zone" id="disclaimer" data-observe-zone aria-labelledby="disclaimer-heading">
+        <div class="bed-scenery" aria-hidden="true">{{svg:lake-bed}}</div>
+        <button class="bo-bed-mate bo-swim-btn" type="button" aria-label="Swim back to the top">
+          {{svg:bo-sleeping}}
+          <span class="swim-label" aria-hidden="true">Swim up</span>
+        </button>
+        <div class="sign-assembly">
+          <div class="sign-banner" aria-hidden="true">Thin ice</div>
+          <div class="wooden-sign">
+            <div class="sign-paper paper-surface">
+              <h2 id="disclaimer-heading">Disclaimer</h2>
+              <p class="risk-box">
+                YOU GO ON THE ICE AT YOUR OWN RISK. THE AUTHOR OF THIS PAGE ACCEPTS NO RESPONSIBILITY OR LIABILITY FOR ANY ACCIDENT, INJURY, DEATH, LOSS, OR DAMAGE TO ANYONE WHO GOES ON OR NEAR THE ICE, WHETHER OR NOT THEY RELIED ON THIS PAGE.
+              </p>
+              <div class="disclaimer-body">
+                <p><strong>Do not use this page to decide whether the ice is safe.</strong> “Frozen” means the lake was declared frozen over. It does not mean the ice can hold a person, a vehicle, or a pet. Ice thickness changes from place to place and from day to day. Ask local authorities and check the ice yourself before going near it.</p>
+                <p>This is a personal, unofficial project. It is not affiliated with or endorsed by the University of Wisconsin-Madison, the Wisconsin State Climatology Office, or Open-Meteo.</p>
+                <p>The lake status is copied from the <a href="https://climatology.nelson.wisc.edu/are-madisons-lakes-frozen/">Wisconsin State Climatology Office</a> once a day, so it can be late or wrong. Their page is the source to trust.</p>
+                <p>The freeze date is a statistical guess from past winters and temperatures, not a forecast from a weather service. In tests on past winters it missed by about <span id="disclaimer-miss">8</span>&nbsp;days on average.</p>
+                <p><strong>Do not use the guess or any other number on this page for betting, prediction markets, trading, or any decision about money, travel, events, or safety.</strong> It is a hobby estimate. The author accepts no responsibility or liability for any loss that comes from using it.</p>
+                <p>The page is provided as is, with no warranty. It sets no cookies and does no tracking.</p>
+                <p>Data: freeze and thaw dates and lake status from the <a href="https://climatology.nelson.wisc.edu/are-madisons-lakes-frozen/">Wisconsin State Climatology Office</a>. Temperatures from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bed-home">
+          <a class="home-link" href="https://aansensei.dev/">
+            <span class="wave-hint" aria-hidden="true">{{svg:wave-mark}}</span>
+            <span>Back to aansensei.dev</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

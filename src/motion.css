@@ -1,0 +1,128 @@
+/* Compositor-only looping motion (transform and opacity) */
+.layer-water [data-part="wave-back"] { animation: wave-slide-a 9s ease-in-out infinite; }
+.layer-water [data-part="wave-middle"] { animation: wave-slide-b 6.8s ease-in-out infinite; }
+.layer-water [data-part="wave-front"] { animation: wave-slide-c 5.2s ease-in-out infinite; }
+.layer-ice [data-part="hut"] circle { animation: smoke-rise 4.6s ease-in-out infinite; }
+.layer-clouds [data-part="cloud-a"] { animation: cloud-drift-a 24s ease-in-out infinite; }
+.layer-clouds [data-part="cloud-b"] { animation: cloud-drift-b 30s ease-in-out infinite; }
+.layer-clouds [data-part="cloud-c"] { animation: cloud-drift-c 21s ease-in-out infinite; }
+.layer-sky [data-part="geese"] { animation: geese-cross 26s linear infinite; }
+.layer-sky [data-part="stars"] { animation: stars-twinkle 4.5s ease-in-out infinite; }
+.layer-foreground [data-part="reeds"] { transform-box: fill-box; transform-origin: bottom center; animation: reeds-sway 5.6s ease-in-out infinite; }
+.bo-sleeping svg [data-part="lantern-glow"] { transform-box: fill-box; transform-origin: center; animation: lantern-flicker 1.9s ease-in-out infinite; }
+.bo-sleeping svg [data-part="zzz"] { animation: zzz-drift 4.2s ease-in-out infinite; }
+.snow-far { animation: snow-drift-far 18s linear infinite; }
+.snow-near { animation: snow-drift-near 11s linear infinite; }
+
+/* Waterline opposite-direction layers */
+.waterline [data-part="crest-back"] { animation: waterline-left 9.5s ease-in-out infinite; }
+.waterline [data-part="crest-mid"] { animation: waterline-right 7.6s ease-in-out infinite; }
+.waterline [data-part="crest-front"] { animation: waterline-left 6.2s ease-in-out infinite; }
+
+/* Underwater ambient motion */
+.shafts-layer { animation: shaft-sway 9s ease-in-out infinite; }
+.bubbles-layer { animation: bubbles-rise 16s linear infinite; }
+.glow-specks { animation: specks-drift 14s ease-in-out infinite; }
+.skating-shadow, [data-part="skating-otter"] { animation: skate-shadow-pass 11s ease-in-out infinite; }
+.chunk-bob { transform-box: fill-box; transform-origin: center; animation: chunk-bob 5.5s ease-in-out infinite; }
+
+/* Forecast tag swing, gusts, sun rays, and cold snow specks */
+.fc-tag { animation: tag-swing 4.2s ease-in-out infinite; }
+.fc-tag:hover, .fc-tag:focus-visible { animation: tag-swing-big 1.4s ease-in-out infinite; }
+.forecast-rig.is-gusting .fc-tag { animation: tag-gust 1.1s ease-in-out; }
+.wx-sun-rays { transform-box: fill-box; transform-origin: center; animation: spin-slow 14s linear infinite; }
+.wx-flake-a { animation: tiny-fall 2.6s linear infinite; }
+.wx-flake-b { animation: tiny-fall 3.1s linear 0.9s infinite; }
+
+/* Timeline crystals, flag, lantern, and chart fish */
+.crystal-mark { transform-box: fill-box; transform-origin: center; }
+.crystal-drop { animation: crystal-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.crystal-glint { animation: crystal-glint 4.8s ease-in-out infinite; }
+.flag-cloth { transform-box: fill-box; transform-origin: left center; animation: flag-flutter 2.4s ease-in-out infinite; }
+.lantern-flame { transform-box: fill-box; transform-origin: center; animation: lantern-flicker 1.8s ease-in-out infinite; }
+.median-glint-path { animation: median-glint 6.4s linear infinite; }
+
+.swim-fish { transform-box: fill-box; transform-origin: center; animation: fish-patrol 14s ease-in-out infinite; }
+.swim-fish-slow { animation: fish-patrol-alt 18s ease-in-out infinite; }
+body.state-frozen .swim-fish, body.state-frozen .swim-fish-slow { animation-duration: 28s; opacity: 0.55; }
+body.is-night .swim-fish, body.is-night .swim-fish-slow { animation-name: fish-sleep; animation-duration: 7s; }
+
+/* Drifting ice blocks and light slide */
+.ice-block { animation: ice-drift 7.2s ease-in-out infinite; }
+.ice-block:nth-child(2n) { animation-duration: 8.6s; animation-delay: -2.2s; }
+.ice-block:nth-child(3n) { animation-duration: 6.4s; animation-delay: -1.1s; }
+.ice-glare { animation: glare-slide 6.5s ease-in-out infinite; }
+
+/* Lake turnover 8-second cycle */
+.to-wind { animation: to-wind 8s linear infinite; }
+.to-sink { animation: to-sink 8s ease-in-out infinite; }
+.to-rise { animation: to-rise 8s ease-in-out infinite; }
+.to-lid { transform-box: fill-box; transform-origin: left center; animation: to-lid 8s ease-in-out infinite; }
+
+/* Lake bed weeds and rocking Thin ice sign */
+.bed-weed, [data-part="weeds-left"] { transform-box: fill-box; transform-origin: bottom center; animation: weed-sway 5.8s ease-in-out infinite; }
+.bed-weed-alt, [data-part="weeds-right"] { transform-box: fill-box; transform-origin: bottom center; animation: weed-sway 7.1s ease-in-out -1.8s infinite; }
+[data-part="bed-fish-a"] { transform-box: fill-box; transform-origin: center; animation: fish-patrol 14s ease-in-out infinite; }
+[data-part="bed-fish-b"] { transform-box: fill-box; transform-origin: center; animation: fish-patrol-alt 16s ease-in-out infinite; }
+.sign-assembly { animation: sign-rock 8.4s ease-in-out infinite; }
+
+/* Off-screen pause and reduced-motion stop */
+.is-offscreen *,
+.is-offscreen {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes runner-pop { from { opacity: 0.92; transform: translateY(0) scale(0.6); } to { opacity: 0; transform: translateY(56px) scale(1.25); } }
+
+@keyframes tag-enter { from { opacity: 1; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tag-enter-mobile { from { opacity: 1; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes splash-pop { 0% { opacity: 0.95; transform: translate(0, 0) scale(0.5); } 100% { opacity: 0; transform: translate(var(--bx, 18px), -68px) scale(1.25); } }
+@keyframes lantern-flicker { 0%, 100% { opacity: 0.95; transform: scale(1); } 40% { opacity: 0.78; transform: scale(0.96); } 70% { opacity: 1; transform: scale(1.04); } }
+@keyframes zzz-drift { 0%, 100% { opacity: 0.72; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-7px); } }
+@keyframes wave-slide-a { 0%, 100% { transform: translateX(-28px); } 50% { transform: translateX(28px); } }
+@keyframes wave-slide-b { 0%, 100% { transform: translateX(36px); } 50% { transform: translateX(-36px); } }
+@keyframes wave-slide-c { 0%, 100% { transform: translateX(-44px); } 50% { transform: translateX(44px); } }
+@keyframes waterline-left { 0%, 100% { transform: translateX(-3%); } 50% { transform: translateX(3%); } }
+@keyframes waterline-right { 0%, 100% { transform: translateX(3%); } 50% { transform: translateX(-3%); } }
+@keyframes cloud-drift-a { 0%, 100% { transform: translateX(-18px); } 50% { transform: translateX(28px); } }
+@keyframes cloud-drift-b { 0%, 100% { transform: translateX(24px); } 50% { transform: translateX(-24px); } }
+@keyframes cloud-drift-c { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(22px); } }
+@keyframes geese-cross { 0% { transform: translateX(-180px); opacity: 0; } 8%, 90% { opacity: 1; } 100% { transform: translateX(240px); opacity: 0; } }
+@keyframes stars-twinkle { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
+@keyframes reeds-sway { 0%, 100% { transform: rotate(-0.8deg); } 50% { transform: rotate(1deg); } }
+@keyframes smoke-rise { 0%, 100% { opacity: 0.65; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(-6px); } }
+@keyframes snow-drift-far { from { transform: translate3d(0, -300px, 0); } to { transform: translate3d(40px, 0, 0); } }
+@keyframes snow-drift-near { from { transform: translate3d(0, -340px, 0); } to { transform: translate3d(-55px, 0, 0); } }
+@keyframes shaft-sway { 0%, 100% { transform: translateX(-18px) skewX(-2deg); opacity: 0.28; } 50% { transform: translateX(18px) skewX(2deg); opacity: 0.4; } }
+@keyframes bubbles-rise { from { transform: translateY(0); } to { transform: translateY(-620px); } }
+@keyframes specks-drift { 0%, 100% { transform: translate(0, 0); opacity: 0.65; } 50% { transform: translate(16px, -28px); opacity: 0.95; } }
+@keyframes skate-shadow-pass { 0%, 100% { transform: translateX(-40px); opacity: 0.88; } 50% { transform: translateX(120px); opacity: 0.96; } }
+@keyframes chunk-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-5px) rotate(1.8deg); } }
+@keyframes tag-swing { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
+@keyframes tag-swing-big { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes tag-gust { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(9deg); } 65% { transform: rotate(-5deg); } }
+@keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes tiny-fall { 0% { transform: translateY(-4px); opacity: 0; } 25%, 75% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes crystal-drop { from { opacity: 1; transform: translateY(-10px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes crystal-glint { 0%, 82%, 100% { opacity: 0.92; transform: scale(1); } 90% { opacity: 1; transform: scale(1.25); } }
+@keyframes flag-flutter { 0%, 100% { transform: scaleX(1) skewY(0deg); } 50% { transform: scaleX(0.9) skewY(-5deg); } }
+@keyframes median-glint { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -928; } }
+@keyframes fish-patrol { 0%, 46% { transform: translateX(0) scaleX(1); } 50%, 96% { transform: translateX(74px) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); } }
+@keyframes fish-patrol-alt { 0%, 46% { transform: translateX(0) scaleX(-1); } 50%, 96% { transform: translateX(-68px) scaleX(1); } 100% { transform: translateX(0) scaleX(-1); } }
+@keyframes fish-sleep { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-3px); opacity: 0.68; } }
+@keyframes ice-drift { 0%, 100% { transform: translateY(0) rotate(-0.8deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@keyframes glare-slide { 0%, 20% { transform: translateX(-110%); opacity: 0; } 45% { opacity: 0.85; } 75%, 100% { transform: translateX(110%); opacity: 0; } }
+@keyframes to-wind { 0%, 100% { transform: translateX(-30px); opacity: 0.65; } 50% { transform: translateX(48px); opacity: 1; } }
+@keyframes to-sink { 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(26px); opacity: 1; } }
+@keyframes to-rise { 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(-24px); opacity: 1; } }
+@keyframes to-lid { 0%, 55% { transform: scaleX(0.18); opacity: 0.35; } 75%, 94% { transform: scaleX(1); opacity: 0.92; } 100% { transform: scaleX(0.18); opacity: 0.35; } }
+@keyframes weed-sway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.4deg); } }
+@keyframes sign-rock { 0%, 100% { transform: rotate(-0.55deg); } 50% { transform: rotate(0.55deg); } }
