@@ -155,17 +155,18 @@ def test_built_page_answers_without_javascript() -> None:
     assert "does no tracking" not in site_html
     graph = json.loads(site_html.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
     assert [node["@type"] for node in graph] == ["WebPage", "FAQPage"]
-    assert len(graph[1]["mainEntity"]) == 10
-    assert site_html.count("<summary>Also searched as</summary>") == 10
+    assert len(graph[1]["mainEntity"]) == 30
+    assert site_html.count('<details class="question">') == 6
+    assert site_html.count("<h4>") == 30
 
 
 @pytest.mark.parametrize("state, since", [("open", None), ("frozen", "2027-01-09"), ("thawed", "2027-03-20")])
 def test_answers_for_every_lake_state(state: str, since: str | None) -> None:
-    """The daily build writes ten answers whatever the lake is doing."""
+    """The daily build writes every answer whatever the lake is doing."""
     data = json.loads((ROOT_DIR / "site" / "data.json").read_text(encoding="utf-8"))
     data.update(state=state, state_since=since)
     for rule in ("model", "still_open"):
         data["guess"]["rule"] = rule
-        texts = answers.build_answers(data)
-        assert len(texts) == 10
-        assert all(text and "None" not in text for text in texts)
+        pairs = answers.build_answers(data)
+        assert len({question for question, _ in pairs}) == 30
+        assert all(text and "None" not in text for _, text in pairs)

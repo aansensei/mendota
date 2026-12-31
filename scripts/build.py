@@ -103,8 +103,7 @@ def build_site(root_dir: Path) -> None:
         return rewrite_svg_for_inline(svg_path.read_text(encoding="utf-8"), stem, seen_slots[stem])
 
     data = json.loads((site_dir / "data.json").read_text(encoding="utf-8"))
-    questions = json.loads((src_dir / "questions.json").read_text(encoding="utf-8"))
-    built_html = answers.fill(SVG_PLACEHOLDER_RE.sub(replace_slot, template), data, questions)
+    built_html = answers.fill(SVG_PLACEHOLDER_RE.sub(replace_slot, template), data)
     dupes = find_duplicate_ids(built_html)
     if dupes:
         raise ValueError(f"Duplicate ids in built HTML: {dupes}")

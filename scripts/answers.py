@@ -13,8 +13,6 @@ PAGE_DESCRIPTION = (
     "Daily ice status, a freeze-date guess, and the recorded freeze and thaw dates of "
     "Lake Mendota in Madison, Wisconsin, since 1855."
 )
-
-
 def _day(iso: str) -> date:
     return date.fromisoformat(iso[:10])
 
@@ -58,8 +56,8 @@ def status_line(data: dict) -> tuple[str, str]:
     return "Not yet.", f"Lake Mendota was open as of {checked}."
 
 
-def build_answers(data: dict) -> list[str]:
-    """Return the ten answers in the order of src/questions.json."""
+def _season_sections(data: dict) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Return the question groups, each a title and its questions with answers."""
     state = data["state"]
     frozen = state == "frozen"
     thawed = state == "thawed"
@@ -68,106 +66,209 @@ def build_answers(data: dict) -> list[str]:
     guess = data["guess"]
     start_year = int(str(data["season"])[:4])
     past = [row for row in data["past"] if row.get("freeze")]
+    earlier = [row for row in past if _start_year(row) < start_year]
     thaws = [row for row in past if row.get("thaw")]
-    timed = [row for row in past if isinstance(row.get("days"), int)]
+    timed = [row for row in earlier if isinstance(row.get("days"), int)]
     last_30 = past[-30:]
     usual = _middle_date(last_30, "freeze", 12, start_year)
+    first_usual = _middle_date(past[:30], "freeze", 12, start_year)
     months = [_day(row["freeze"]).month for row in last_30]
     earliest = min(past, key=lambda r: _offset(r, "freeze", 12))
     latest = max(past, key=lambda r: _offset(r, "freeze", 12))
     longest = max(timed, key=lambda r: r["days"])
     shortest = min(timed, key=lambda r: r["days"])
+    first_thaw = min(thaws, key=lambda r: _offset(r, "thaw", 3))
+    last_thaw = max(thaws, key=lambda r: _offset(r, "thaw", 3))
+    previous = earlier[-1]
+    previous_thaw = [row for row in earlier if row.get("thaw")][-1]
     early_days = round(sum(r["days"] for r in timed[:30]) / len(timed[:30]))
     late_days = round(sum(r["days"] for r in timed[-30:]) / len(timed[-30:]))
+    decade_days = round(sum(r["days"] for r in timed[-10:]) / len(timed[-10:]))
+    usual_thaw = _middle_date(thaws[-30:], "thaw", 3, start_year)
     since = _long(_day(data["state_since"] or guess["date"])) if frozen else ""
-    low, high = _day(guess["low"]), _day(guess["high"])
     miss = round(float(guess["typical_miss_days"]))
+    guessed = _long(_day(guess["date"]))
+    deep = (
+        "Mendota is deep, so the whole lake has to cool to about 39 °F before the surface can freeze, "
+        "and wind keeps breaking up new ice."
+    )
 
     if frozen:
         now = f"Yes. Lake Mendota was declared frozen over on {since}. That does not mean the ice is safe."
-        water = f"No. It was declared frozen over on {since}."
-        when = f"It froze this winter on {since}."
-        week = f"It is already frozen. It was declared frozen over on {since}."
+        when = week = f"It is already frozen. It was declared frozen over on {since}."
         why = f"It has. Lake Mendota was declared frozen over on {since}."
     elif thawed:
         now = f"It froze and has since thawed. Lake Mendota was open again as of {checked}."
-        water = f"Yes. It froze this winter and had thawed by {checked}."
-        when = "It already froze this winter and has since thawed."
-        week = "It has already frozen and thawed this winter."
+        when = week = "It already froze this winter and has since thawed."
         why = "It did freeze this winter, and has since thawed."
     else:
         now = f"Not yet. Lake Mendota was open as of {checked}."
-        water = f"Yes. As of {checked} the Wisconsin State Climatology Office listed Lake Mendota as open."
         if guess["rule"] == "still_open":
             when = (
-                f"The lake is still open past the first guess. Among recent winters that were still open on this day, "
-                f"the middle freeze date is {_long(_day(guess['date']))}, and half froze between {_long(low)} and {_long(high)}."
+                "The lake is still open past the first guess. Among recent winters that were still open on this day, "
+                f"the middle freeze date is {guessed}, and half froze between {_long(_day(guess['low']))} "
+                f"and {_long(_day(guess['high']))}."
             )
         else:
             when = (
-                f"The current guess is {_long(_day(guess['date']))}, with a range of {_long(low)} to {_long(high)}. "
-                f"In tests on past winters the guess missed by about {miss} days on average."
+                f"The current guess is {guessed}, with a range of {_long(_day(guess['low']))} "
+                f"to {_long(_day(guess['high']))}."
             )
+        week = f"This page does not forecast a freeze for a single week. The current guess is {guessed}."
         ahead = [row for row in data.get("forecast", []) if today <= _day(row["date"]) < today + timedelta(days=7)]
-        week = f"This page does not forecast a freeze for a single week. The current guess is {_long(_day(guess['date']))}."
         if ahead:
             highs = [_fahrenheit(row["high_c"]) for row in ahead]
             lows = [_fahrenheit(row["low_c"]) for row in ahead]
             week += (
-                f" As of {checked}, the next {len(ahead)} days in Madison are forecast to have highs from "
+                f" As of {checked}, the next {len(ahead)} days in Madison have forecast highs from "
                 f"{min(highs)} to {max(highs)} °F and lows from {min(lows)} to {max(lows)} °F."
             )
-        why = (
-            "Mendota is deep, so the whole lake has to cool to about 39 °F before the surface can freeze, "
-            "and wind keeps breaking up new ice."
-        )
+        why = deep
         if today < usual:
             why += f" It is also still earlier than {_short(usual)}, the middle freeze date of the last 30 winters."
-    why += (
-        f" Ice seasons have become shorter: the last 30 winters on record averaged {late_days} days of ice, "
-        f"against {early_days} days for the first 30."
-        if late_days < early_days
-        else f" The last 30 winters on record averaged {late_days} days of ice, and the first 30 averaged {early_days}."
-    )
 
-    usually = f"Over the last 30 winters on record the middle date of the main freeze was {_short(usual)}. "
-    usually += f"Of those winters, {months.count(12)} froze in December and {months.count(1)} in January."
-    history = (
-        f"This page shows the freeze dates of {len(past)} winters, from {past[0]['winter']} to {past[-1]['winter']}, "
-        "as recorded by the Wisconsin State Climatology Office, in a chart and a table."
+    now_row = next((row for row in data.get("forecast", []) if _day(row["date"]) == today), None)
+    weather = (
+        f"The forecast for {checked} is a high of {_fahrenheit(now_row['high_c'])} °F and a low of "
+        f"{_fahrenheit(now_row['low_c'])} °F in Madison, from Open-Meteo."
+        if now_row
+        else "This page has no forecast for today."
     )
-    records = (
-        f"Counting the main freeze of each winter, the earliest on record was {_long(_day(earliest['freeze']))} "
-        f"and the latest was {_long(_day(latest['freeze']))}. The longest ice season lasted {longest['days']} days ({longest['winter']}) "
-        f"and the shortest {shortest['days']} days ({shortest['winter']})."
-    )
+    latest_text = f"The latest main freeze on record was {_long(_day(latest['freeze']))}."
     if latest["winter"] == "2001-02":
-        records += " That winter the lake had also frozen from January 2 to 12, 2002, and opened again."
-    thaw = f"Over the last 30 winters with a thaw date, the middle thaw date was {_short(_middle_date(thaws[-30:], 'thaw', 3, start_year))}. "
-    thaw += f"In the {thaws[-1]['winter']} winter it thawed on {_long(_day(thaws[-1]['thaw']))}."
-    campus = (
-        "The lake beside the University of Wisconsin-Madison, Memorial Union and the Terrace is Lake Mendota. "
-        f"{status_line(data)[1]} The status covers the lake as a whole, not any one shore."
-    )
-    return [now, water, when, usually, history, records, thaw, why, week, campus]
+        latest_text += " That winter the lake had also frozen from January 2 to 12, 2002, and opened again."
+
+    return [
+        ("Right now", [
+            ("Is Lake Mendota frozen yet?", now),
+            (
+                "Is the lake by UW-Madison frozen?",
+                "The lake beside the University of Wisconsin-Madison, Memorial Union and the Terrace is Lake Mendota. "
+                f"{status_line(data)[1]} The status covers the lake as a whole, not any one shore.",
+            ),
+            ("What is the temperature in Madison today?", weather),
+            (
+                "What does frozen mean on this page?",
+                "It means the lake was declared frozen over. It does not mean the ice is safe.",
+            ),
+            (
+                "Where does the ice status come from?",
+                "It is copied once a day from the Wisconsin State Climatology Office, last on "
+                f"{checked}. It can be late or wrong, and their page is the source to trust.",
+            ),
+        ]),
+        ("This winter", [
+            ("When will Lake Mendota freeze this winter?", when),
+            ("Could Lake Mendota freeze this week?", week),
+            ("Why has Lake Mendota not frozen yet?", why),
+            (
+                "How is the freeze date guess made?",
+                "It fits a line to past freeze dates using average Madison temperatures from November and early December, "
+                "starting with the 1941 winter. Before December 15 it uses the middle freeze date of the last 30 winters.",
+            ),
+            (
+                "How accurate is the freeze date guess?",
+                f"In tests on past winters it missed by about {miss} days on average. It is a hobby estimate.",
+            ),
+        ]),
+        ("Freeze dates", [
+            (
+                "When does Lake Mendota usually freeze?",
+                f"Over the last 30 winters on record the middle date of the main freeze was {_short(usual)}.",
+            ),
+            (
+                "Does Lake Mendota freeze in December?",
+                f"Sometimes. {months.count(12)} of the last 30 winters on record had their main freeze in December.",
+            ),
+            (
+                "Does Lake Mendota freeze in January?",
+                f"Often. {months.count(1)} of the last 30 winters on record had their main freeze in January.",
+            ),
+            (
+                "When did Lake Mendota freeze last winter?",
+                f"In the {previous['winter']} winter its main freeze was on {_long(_day(previous['freeze']))}.",
+            ),
+            (
+                "Can Lake Mendota freeze twice in one winter?",
+                "Yes. In the 2001-02 winter it froze on January 2, opened again on January 12, and froze once more on March 4.",
+            ),
+        ]),
+        ("Thaw and ice season", [
+            (
+                "When does Lake Mendota thaw?",
+                f"Over the last 30 winters with a thaw date, the middle thaw date was {_short(usual_thaw)}.",
+            ),
+            (
+                "When did Lake Mendota thaw last winter?",
+                f"In the {previous_thaw['winter']} winter it thawed on {_long(_day(previous_thaw['thaw']))}.",
+            ),
+            (
+                "How long does Lake Mendota stay frozen?",
+                f"The last 30 winters on record averaged {late_days} days of ice.",
+            ),
+            ("What is the earliest thaw on record?", f"The earliest thaw after a main freeze was on {_long(_day(first_thaw['thaw']))}."),
+            ("What is the latest thaw on record?", f"The latest thaw after a main freeze was on {_long(_day(last_thaw['thaw']))}."),
+        ]),
+        ("Records", [
+            ("What is the earliest freeze on record?", f"{_long(_day(earliest['freeze']))}."),
+            ("What is the latest freeze on record?", latest_text),
+            (
+                "What is the longest ice season on record?",
+                f"{longest['days']} days, in the {longest['winter']} winter.",
+            ),
+            (
+                "What is the shortest ice season on record?",
+                f"{shortest['days']} days, in the {shortest['winter']} winter.",
+            ),
+            (
+                "How far back do the ice records go?",
+                f"The record used here starts with the {past[0]['winter']} winter and has {len(past)} winters "
+                "with a freeze date.",
+            ),
+        ]),
+        ("Change over time", [
+            (
+                "Is Lake Mendota freezing later than it used to?",
+                f"{'Yes' if usual > first_usual else 'No'}. The middle freeze date was {_short(first_usual)} over the first "
+                f"30 winters on record and {_short(usual)} over the last 30.",
+            ),
+            (
+                "Are the ice seasons getting shorter?",
+                f"{'Yes' if late_days < early_days else 'No'}. The first 30 winters on record averaged {early_days} days "
+                f"of ice and the last 30 averaged {late_days}.",
+            ),
+            (
+                "How much ice have the last ten winters had?",
+                f"The last 10 winters on record averaged {decade_days} days of ice.",
+            ),
+            ("Why does Lake Mendota freeze so late?", deep),
+            (
+                "Where can I see every freeze date?",
+                "On this page, in the chart and table under Every winter since 1855. The dates come from the "
+                "Wisconsin State Climatology Office.",
+            ),
+        ]),
+    ]
 
 
-def questions_html(questions: list[dict], answers: list[str]) -> str:
-    """Return the visible question blocks."""
+def build_answers(data: dict) -> list[tuple[str, str]]:
+    """Return every question with its answer, in page order."""
+    return [pair for _, pairs in _season_sections(data) for pair in pairs]
+
+
+def questions_html(data: dict) -> str:
+    """Return one closed block per group, with its questions and answers in the page text."""
     blocks = []
-    for item, answer in zip(questions, answers, strict=True):
-        also = "".join(f"<li>{escape(phrase)}</li>" for phrase in item["also"])
+    for title, pairs in _season_sections(data):
+        rows = "".join(f"<h4>{escape(q)}</h4><p>{escape(a)}</p>" for q, a in pairs)
         blocks.append(
-            f'          <div class="question">\n'
-            f"            <h3>{escape(item['question'])}</h3>\n"
-            f"            <p>{escape(answer)}</p>\n"
-            f"            <details><summary>Also searched as</summary><ul>{also}</ul></details>\n"
-            f"          </div>"
+            f'            <details class="question"><summary><h3>{escape(title)}</h3></summary>'
+            f'<div class="answers">{rows}</div></details>'
         )
     return "\n".join(blocks)
 
 
-def json_ld(data: dict, questions: list[dict], answers: list[str]) -> str:
+def json_ld(data: dict) -> str:
     """Return the WebPage and FAQPage description of the page."""
     graph = {
         "@context": "https://schema.org",
@@ -185,10 +286,10 @@ def json_ld(data: dict, questions: list[dict], answers: list[str]) -> str:
                 "mainEntity": [
                     {
                         "@type": "Question",
-                        "name": item["question"],
+                        "name": question,
                         "acceptedAnswer": {"@type": "Answer", "text": answer},
                     }
-                    for item, answer in zip(questions, answers, strict=True)
+                    for question, answer in build_answers(data)
                 ],
             },
         ],
@@ -196,9 +297,8 @@ def json_ld(data: dict, questions: list[dict], answers: list[str]) -> str:
     return json.dumps(graph, ensure_ascii=False).replace("<", "\\u003c")
 
 
-def fill(template: str, data: dict, questions: list[dict]) -> str:
+def fill(template: str, data: dict) -> str:
     """Replace the answer slots of the page template."""
-    answers = build_answers(data)
     short, dated = status_line(data)
     slots = {
         "{{answer}}": escape(short),
@@ -206,8 +306,8 @@ def fill(template: str, data: dict, questions: list[dict]) -> str:
         "{{title}}": escape(PAGE_TITLE),
         "{{description}}": escape(PAGE_DESCRIPTION),
         "{{url}}": PAGE_URL,
-        "{{questions}}": questions_html(questions, answers),
-        "{{jsonld}}": json_ld(data, questions, answers),
+        "{{questions}}": questions_html(data),
+        "{{jsonld}}": json_ld(data),
     }
     for slot, value in slots.items():
         template = template.replace(slot, value)
