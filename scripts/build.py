@@ -8,6 +8,9 @@ import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
+import json
+
+import answers
 
 SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
@@ -99,7 +102,9 @@ def build_site(root_dir: Path) -> None:
             raise FileNotFoundError(f"Missing SVG asset: {svg_path}")
         return rewrite_svg_for_inline(svg_path.read_text(encoding="utf-8"), stem, seen_slots[stem])
 
-    built_html = SVG_PLACEHOLDER_RE.sub(replace_slot, template)
+    data = json.loads((site_dir / "data.json").read_text(encoding="utf-8"))
+    questions = json.loads((src_dir / "questions.json").read_text(encoding="utf-8"))
+    built_html = answers.fill(SVG_PLACEHOLDER_RE.sub(replace_slot, template), data, questions)
     dupes = find_duplicate_ids(built_html)
     if dupes:
         raise ValueError(f"Duplicate ids in built HTML: {dupes}")

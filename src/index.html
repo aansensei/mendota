@@ -3,17 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Is Lake Mendota frozen?</title>
-  <meta name="description" content="Daily ice status, 14-day temperature outlook, winter freeze-date guess, and full freeze record since 1855 for Lake Mendota in Madison, Wisconsin.">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{url}}">
   <meta name="theme-color" content="#BFE3EE" id="theme-color-meta">
-  <meta property="og:title" content="Is Lake Mendota frozen?">
+  <meta property="og:url" content="{{url}}">
+  <meta property="og:title" content="Is Lake Mendota frozen yet?">
   <meta property="og:description" content="See whether Lake Mendota is open or frozen, this winter's statistical guess, and every winter since 1855.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://aansensei.dev/mendota/share-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Is Lake Mendota frozen yet?">
+  <meta name="twitter:description" content="See whether Lake Mendota is open or frozen, this winter's statistical guess, and every winter since 1855.">
+  <meta name="twitter:image" content="https://aansensei.dev/mendota/share-card.png">
+  <script type="application/ld+json">{{jsonld}}</script>
+  <script>
+    if (location.hostname === "aansensei.dev") {
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=G-W5R5TCGLJX";
+      document.head.append(tag);
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-W5R5TCGLJX");
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="preload" href="./fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./dive.css"><link rel="stylesheet" href="./forecast.css"><link rel="stylesheet" href="./charts.css"><link rel="stylesheet" href="./bed.css"><link rel="stylesheet" href="./motion.css"><link rel="stylesheet" href="./cursor.css">
+  <link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./dive.css"><link rel="stylesheet" href="./forecast.css"><link rel="stylesheet" href="./charts.css"><link rel="stylesheet" href="./questions.css"><link rel="stylesheet" href="./bed.css"><link rel="stylesheet" href="./motion.css"><link rel="stylesheet" href="./cursor.css">
 </head>
 <body class="state-open is-day">
   <a class="skip-link" href="#lake-start">Skip to lake data</a>
@@ -44,11 +63,11 @@
       <header class="paper-tag paper-surface" id="status-tag">
         <span class="tag-pin" aria-hidden="true"></span>
         <h1 class="tag-question">Is Lake Mendota frozen?</h1>
-        <p class="tag-answer" id="answer-text">Checking…</p>
+        <p class="tag-answer" id="answer-text">{{answer}}</p>
         <p class="tag-clock" id="clock-line">Madison now: …</p>
         <p class="tag-today" id="today-temp-line" hidden></p>
         <p class="tag-guess" id="guess-line" hidden></p>
-        <p class="tag-meta" id="meta-line">Lake status checked …</p>
+        <p class="tag-meta" id="meta-line">{{answer-date}}</p>
         <p class="tag-frozen-warn" id="frozen-warn" hidden>Frozen does not mean safe to walk on.</p>
         <a class="tag-safety-link" href="#disclaimer">Unofficial. Not an ice safety report. No liability for accidents on the ice.</a>
       </header>
@@ -146,6 +165,13 @@
         </div>
       </section>
 
+      <section class="depth-zone zone-questions" id="questions-section" data-observe-zone aria-labelledby="questions-heading">
+        <div class="zone-inner">
+          <h2 class="zone-heading" id="questions-heading">Questions people ask</h2>
+{{questions}}
+        </div>
+      </section>
+
       <footer class="lake-bed-zone" id="disclaimer" data-observe-zone aria-labelledby="disclaimer-heading">
         <div class="bed-scenery" aria-hidden="true">{{svg:lake-bed}}</div>
         <button class="bo-bed-mate bo-swim-btn" type="button" aria-label="Swim back to the top">
@@ -166,7 +192,7 @@
                 <p>The lake status is copied from the <a href="https://climatology.nelson.wisc.edu/are-madisons-lakes-frozen/">Wisconsin State Climatology Office</a> once a day, so it can be late or wrong. Their page is the source to trust.</p>
                 <p>The freeze date is a statistical guess from past winters and temperatures, not a forecast from a weather service. In tests on past winters it missed by about <span id="disclaimer-miss">8</span>&nbsp;days on average.</p>
                 <p><strong>Do not use the guess or any other number on this page for betting, prediction markets, trading, or any decision about money, travel, events, or safety.</strong> It is a hobby estimate. The author accepts no responsibility or liability for any loss that comes from using it.</p>
-                <p>The page is provided as is, with no warranty. It sets no cookies and does no tracking.</p>
+                <p>The page is provided as is, with no warranty. It uses Google Analytics, which sets cookies, to count visits.</p>
                 <p>Data: freeze and thaw dates and lake status from the <a href="https://climatology.nelson.wisc.edu/are-madisons-lakes-frozen/">Wisconsin State Climatology Office</a>. Temperatures from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
                 <p>© 2027 An Nguyen · <a href="https://github.com/aansensei/mendota/blob/main/LICENSE">MIT License</a></p>
               </div>

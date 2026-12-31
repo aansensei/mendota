@@ -16,6 +16,7 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+import answers
 import build
 import model
 import parsers
@@ -143,3 +144,28 @@ def test_built_site_assets_and_rules() -> None:
         if src_file.suffix == ".css":
             assert "text-transform" not in text
             assert "transition: all" not in text
+
+
+def test_built_page_answers_without_javascript() -> None:
+    """The static page carries the dated answer, canonical link, JSON-LD and questions."""
+    site_html = (ROOT_DIR / "site" / "index.html").read_text(encoding="utf-8")
+    assert "Checking" not in site_html.split("</header>")[0]
+    assert '<link rel="canonical" href="https://aansensei.dev/mendota/">' in site_html
+    assert "{{" not in site_html
+    assert "does no tracking" not in site_html
+    graph = json.loads(site_html.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
+    assert [node["@type"] for node in graph] == ["WebPage", "FAQPage"]
+    assert len(graph[1]["mainEntity"]) == 10
+    assert site_html.count("<summary>Also searched as</summary>") == 10
+
+
+@pytest.mark.parametrize("state, since", [("open", None), ("frozen", "2027-01-09"), ("thawed", "2027-03-20")])
+def test_answers_for_every_lake_state(state: str, since: str | None) -> None:
+    """The daily build writes ten answers whatever the lake is doing."""
+    data = json.loads((ROOT_DIR / "site" / "data.json").read_text(encoding="utf-8"))
+    data.update(state=state, state_since=since)
+    for rule in ("model", "still_open"):
+        data["guess"]["rule"] = rule
+        texts = answers.build_answers(data)
+        assert len(texts) == 10
+        assert all(text and "None" not in text for text in texts)

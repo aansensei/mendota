@@ -1,0 +1,7 @@
+/* Questions and their answers, set on the water above the lake bed */
+.zone-questions .question { max-width: 68ch; margin-top: 22px; }
+.zone-questions h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(1.12rem, 2vw, 1.3rem); color: var(--ice-pale); }
+.zone-questions p { margin: 0 0 6px; font-size: 1.02rem; line-height: 1.62; color: var(--paper); }
+.zone-questions summary { width: fit-content; font-size: 13px; font-weight: 800; color: var(--lantern); }
+.zone-questions summary:focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; border-radius: 4px; }
+.zone-questions ul { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; color: var(--ice-pale); }

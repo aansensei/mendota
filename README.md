@@ -40,7 +40,7 @@ The freeze date is a statistical guess from past winters and temperatures, not a
 
 **Do not use the guess or any other number on this page for betting, prediction markets, trading, or any decision about money, travel, events, or safety.** It is a hobby estimate. The author accepts no responsibility or liability for any loss that comes from using it.
 
-The page is provided as is, with no warranty. It sets no cookies and does no tracking.
+The page is provided as is, with no warranty. It uses Google Analytics, which sets cookies, to count visits.
 
 Data: freeze and thaw dates and lake status from the [Wisconsin State Climatology Office](https://climatology.nelson.wisc.edu/are-madisons-lakes-frozen/). Temperatures from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
