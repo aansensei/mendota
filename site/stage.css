@@ -43,7 +43,6 @@ body.state-soon .layer-shore-ice { display: block; }
   background: none;
   border: 0;
   padding: 0;
-  cursor: pointer;
   will-change: transform;
   touch-action: manipulation;
   -webkit-user-drag: none;

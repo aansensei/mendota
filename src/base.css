@@ -130,7 +130,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
-  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   box-shadow: 0 3px 0 rgba(51, 36, 28, 0.55);

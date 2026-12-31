@@ -52,7 +52,6 @@ export function addCrystalMark(parent, cx, cy, r, label, tooltip, delayIdx, anim
     tabindex: 0,
     "aria-label": label,
     class: "crystal-hit",
-    style: "cursor:pointer",
   });
   g.appendChild(createSvgEl("circle", { cx, cy, r: 12, fill: "transparent" }));
   const mark = createSvgEl("g", { class: animated ? "crystal-mark crystal-drop" : "crystal-mark" });
